@@ -1,0 +1,79 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { SECTIONS, SITE, abs, sectionBySlug, type Section } from '../../lib/sections';
+import { postHref } from '../../lib/urls';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const withPosts = new Set(posts.map((p) => p.data.section));
+  return SECTIONS.filter((s) => !s.hidden && withPosts.has(s.slug)).map((s) => ({
+    params: { section: s.slug },
+    props: { section: s },
+  }));
+}
+
+interface Props { section: Section }
+const { section } = Astro.props as Props;
+const posts = (await getCollection('posts', ({ data }) => !data.draft && data.section === section.slug))
+  .sort((a, b) => b.data.updated.valueOf() - a.data.updated.valueOf());
+
+const url = abs(`${section.slug}.html`);
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${section.name} — الفيل`,
+    url,
+    inLanguage: 'ar',
+    description: section.blurb,
+    isPartOf: { '@type': 'WebSite', name: 'الفيل', url: SITE.url },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: abs('/') },
+      { '@type': 'ListItem', position: 2, name: section.name, item: url },
+    ],
+  },
+];
+const dateFmt = new Intl.DateTimeFormat('ar', { year: 'numeric', month: 'long' });
+const siblings = SECTIONS.filter((s) => s.slug !== section.slug && (s.slug === 'quotes' || s.slug === 'posts' || s.slug === 'occasions'));
+---
+<Base
+  title={section.seoTitle ?? `${section.name} — الفيل | موقع عبارات`}
+  description={section.seoDesc ?? `${section.blurb} ${posts.length} صفحة جاهزة للنسخ.`}
+  canonical={url}
+  schema={schema}
+>
+  <nav class="wrap crumbs" aria-label="مسار التنقل">
+    <a href="/">الرئيسية</a><span>/</span>{section.name}
+  </nav>
+  <header class="wrap article-head" style="padding-top:8px">
+    <h1>{section.name}</h1>
+    <p class="lede" style="font-size:1.05rem;color:var(--muted);max-width:65ch">{section.blurb}</p>
+    <div class="meta-line"><span>{posts.length} صفحة منشورة</span><span>تُحدَّث دوريًا</span></div>
+  </header>
+
+  <section class="wrap section-block">
+    <div class="grid">
+      {posts.map((p) => (
+        <a class="card post-card" href={postHref(p)} style="display:block">
+          <h3>{p.data.title}</h3>
+          <p>{p.data.description}</p>
+          <div class="meta">{dateFmt.format(p.data.updated)}</div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap section-block">
+    <div class="block-head"><h2 style="margin:0">أقسام قريبة</h2></div>
+    <div class="grid">
+      {siblings.map((s) => (
+        <a class="card" href={`/${s.slug}.html`} style="display:block"><h3>{s.name}</h3><p>{s.blurb}</p></a>
+      ))}
+    </div>
+  </section>
+</Base>

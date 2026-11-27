@@ -1,0 +1,14 @@
+# تحويلات 301 عبر النطاقات — تنفَّذ على article.alshammil.com وليس على forelephant.com
+# لا يمكن التعبير عنها في Cloudflare Pages _redirects لأن الصفحات تخدم نطاقًا واحدًا.
+# الطريقة: إضافة Redirection في WordPress، أو Cloudflare Redirect Rule على منطقة alshammil.com.
+# source_url<TAB>target_url
+https://article.alshammil.com/post/قصيدة-ما-يحاجيها-مكتوبة-كاملة-حيدر-الب/	https://www.forelephant.com/poetry/ma-yhajiha-heidar-albayati/
+https://article.alshammil.com/post/تسمية-الاخ-في-الهاتف-مميزة-2023/	https://www.forelephant.com/names/ak-nicknames/
+https://article.alshammil.com/post/شعر-لحى-الله-الفراق-ولا-رعاه-مكتوب/	https://www.forelephant.com/poetry/la-halla-alfiraq/
+https://article.alshammil.com/post/اجمل-قصائد-الشعر-للشباب/	https://www.forelephant.com/poetry/best-poems-youth/
+https://article.alshammil.com/post/ما-هو-الرد-على-أضحك-الله-سنك/	https://www.forelephant.com/replies/adhaka-allahu-sinnak/
+https://article.alshammil.com/post/وش-الرد-على-يسلمو/	https://www.forelephant.com/replies/rad-ala-yaslamo/
+https://article.alshammil.com/post/الرد-على-فالك-طيب/	https://www.forelephant.com/replies/falek-tayeb/
+https://article.alshammil.com/post/كلام-سرسجية-عن-غدر-الصحاب-الاندال/	https://www.forelephant.com/posts/sarsageya-ghadr/
+https://article.alshammil.com/post/تعليقات-مضحكة-على-قصار-القامه/	https://www.forelephant.com/jokes/short-people-jokes/
+https://article.alshammil.com/post/اسماء-لخطيبي-بالانجليزي-مترجمة-واجمل/	https://www.forelephant.com/names/names-for-fiance/

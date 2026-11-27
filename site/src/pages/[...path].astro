@@ -1,0 +1,183 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { SITE, abs, sectionBySlug } from '../lib/sections';
+import { AUTHOR, authorUrl, personSchema, publisherSchema } from '../lib/author';
+import { postPath, postHref, absolute } from '../lib/urls';
+import { scoreRelated } from '../lib/related';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    // المسار هو مسار الرابط القديم نفسه، بنهايته .html
+    params: { path: postPath(post).replace(/\.html$/, '') },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const COPYABLE = ['posts', 'quotes', 'jokes', 'messages'];
+const { Content } = await render(post);
+const section = sectionBySlug(post.data.section)!;
+const slug = post.id.split('/').pop();
+const url = absolute(postHref(post));
+
+const all = await getCollection('posts', ({ data }) => !data.draft);
+const links = scoreRelated(post, all, 4);
+const need = (n: number) => links.slice(0, n);
+
+const plain = post.body?.replace(/<[^>]+>/g, ' ') ?? '';
+const words = plain.split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round(words / 180));
+
+const dateFmt = new Intl.DateTimeFormat('ar', { year: 'numeric', month: 'long', day: 'numeric' });
+
+
+// FAQPage: built from the article's own question headings, so the markup can never
+// describe a Q&A that is not on the page.
+const faqBlocks = [...(post.body ?? '').matchAll(/<h3>(.*?)<\/h3>\s*<p>(.*?)<\/p>/g)]
+  .map((m) => ({
+    q: m[1].replace(/<[^>]+>/g, '').trim(),
+    a: m[2].replace(/<[^>]+>/g, '').trim(),
+  }))
+  .filter((x) => x.q.endsWith('؟') || x.q.startsWith('هل') || x.q.startsWith('ما') || x.q.startsWith('كيف') || x.q.startsWith('إيه') || x.q.startsWith('ليه'));
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.data.title,
+    description: post.data.description,
+    inLanguage: 'ar',
+    datePublished: post.data.published.toISOString(),
+    dateModified: post.data.updated.toISOString(),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': url,
+      // reviewedBy معرّف في Schema.org على WebPage: مَن راجع المحتوى لدقّته وسلامته
+      reviewedBy: { '@type': 'Person', name: AUTHOR.name, url: authorUrl },
+      lastReviewed: post.data.updated.toISOString().slice(0, 10),
+    },
+    ...(post.data.cover ? { image: [abs(post.data.cover)], thumbnailUrl: abs(post.data.cover) } : {}),
+    author: personSchema,
+    publisher: publisherSchema,
+    articleSection: section.name,
+    keywords: post.data.keywords.join('، '),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: abs('/') },
+      { '@type': 'ListItem', position: 2, name: section.name, item: abs(`${section.slug}.html`) },
+      { '@type': 'ListItem', position: 3, name: post.data.title, item: url },
+    ],
+  },
+  ...(faqBlocks.length >= 3
+    ? [{
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqBlocks.map((x) => ({
+          '@type': 'Question',
+          name: x.q,
+          acceptedAnswer: { '@type': 'Answer', text: x.a },
+        })),
+      }]
+    : []),
+];
+---
+<Base
+  title={`${post.data.title} — الفيل`}
+  description={post.data.description}
+  canonical={url}
+  schema={schema}
+  ogType="article"
+  ogImage={post.data.cover ? abs(post.data.cover) : undefined}
+  ogImageAlt={post.data.coverAlt ?? post.data.title}
+>
+  <nav class="wrap crumbs" aria-label="مسار التنقل">
+    <a href="/">الرئيسية</a><span>/</span>
+    <a href={section.hidden ? '/' : `/${section.slug}.html`}>{section.name}</a><span>/</span>
+    {post.data.title}
+  </nav>
+
+  <header class="wrap article-head">
+    <h1>{post.data.title}</h1>
+    <div class="meta-line">
+      <span>القسم: <a href={section.hidden ? '/' : `/${section.slug}.html`}>{section.name}</a></span>
+      <span>آخر تحديث: {dateFmt.format(post.data.updated)}</span>
+      <span>{minutes} دقيقة قراءة</span>
+      <span>الكاتبة: <a href={authorUrl}>{AUTHOR.name}</a></span>
+      <span>المراجعة والتدقيق التحريري: <a href={authorUrl}>{AUTHOR.name}</a></span>
+    </div>
+  </header>
+
+  <div class="wrap layout-article">
+    {post.data.toc.length > 0 && (
+      <details class="toc-mobile">
+        <summary>محتويات الصفحة ({post.data.toc.length})</summary>
+        <ul>
+          {post.data.toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}
+        </ul>
+      </details>
+    )}
+    <article class="prose">
+      {post.data.cover && (
+        <figure class="post-cover">
+          <img
+            src={post.data.cover}
+            srcset={`${post.data.cover.replace(/\.webp$/, '-630.webp')} 630w, ${post.data.cover.replace(/\.webp$/, '-665.webp')} 665w, ${post.data.cover.replace(/\.webp$/, '-1000.webp')} 1000w, ${post.data.cover} 1200w`}
+            sizes="(max-width: 720px) calc(100vw - 32px), 665px"
+            alt={post.data.coverAlt ?? post.data.title}
+            width="1200"
+            height="630"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        </figure>
+      )}
+      <Content />
+      <div
+        style="margin-top:28px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card)"
+        aria-label="بيانات الكاتبة والمراجعة"
+      >
+        <p style="margin:0 0 6px"><strong>الكاتبة:</strong> <a href={authorUrl}>{AUTHOR.name}</a> — {AUTHOR.bylineRole}</p>
+        <p style="margin:0 0 6px"><strong>المراجعة والتدقيق التحريري:</strong> <a href={authorUrl}>{AUTHOR.name}</a></p>
+        <p style="margin:0;font-size:.9rem;color:var(--muted)">
+          {AUTHOR.shortBio} <a href={authorUrl}>صفحة الكاتبة</a>
+        </p>
+      </div>
+      {COPYABLE.includes(post.data.section) && (
+        <p class="note" style="margin-top:28px">
+          العبارات في هذه الصفحة مكتوبة لتُنسخ كما هي في منشور أو رسالة. وإن وجدت خطأً في صياغتها، <a href="/contact.html">أخبرنا</a> ونصحّحها.
+        </p>
+      )}
+    </article>
+
+    {post.data.toc.length > 0 && (
+      <aside class="toc-side">
+        <div class="toc">
+          <strong>محتويات الصفحة</strong>
+          <ul class="toc-list">
+            {post.data.toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}
+          </ul>
+        </div>
+      </aside>
+    )}
+  </div>
+
+  {links.length > 0 && (
+    <section class="wrap related">
+      <div class="block-head"><h2 style="margin:0">اقرأ أيضًا</h2></div>
+      <div class="grid">
+        {links.map((l) => (
+          <a class="card post-card" href={l.href} style="display:block">
+            <h3>{l.title}</h3>
+            <p>{sectionBySlug(l.section)?.name}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</Base>

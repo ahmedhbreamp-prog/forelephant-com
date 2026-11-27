@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { abs } from '../lib/sections';
+---
+<Base
+  title="الصفحة غير موجودة — الفيل"
+  description="الصفحة التي تبحث عنها غير موجودة أو نُقلت."
+  canonical={abs('/404/')}
+  noindex={true}
+>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">404</span>
+      <h1>لم نجد هذه الصفحة</h1>
+      <p class="lede">قد يكون الرابط قديمًا أو مكتوبًا بخطأ. جرّب الأقسام التالية:</p>
+      <div class="hero-actions">
+        <a class="btn" href="/">الصفحة الرئيسية</a>
+        <a class="btn ghost" href="/posts.html">بوستات</a>
+        <a class="btn ghost" href="/quotes.html">عبارات</a>
+        <a class="btn ghost" href="/names.html">دلع الأسماء</a>
+      </div>
+    </div>
+  </section>
+</Base>

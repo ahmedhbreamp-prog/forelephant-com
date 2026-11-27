@@ -1,0 +1,105 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { SECTIONS, SITE, abs, sectionBySlug } from '../lib/sections';
+import { postHref } from '../lib/urls';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.updated.valueOf() - a.data.updated.valueOf());
+
+const counts = new Map<string, number>();
+for (const p of posts) counts.set(p.data.section, (counts.get(p.data.section) ?? 0) + 1);
+
+const activeSections = SECTIONS.filter((s) => !s.hidden && (counts.get(s.slug) ?? 0) > 0);
+const latest = posts.slice(0, 8);
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'الفيل',
+    alternateName: 'ForElephant',
+    url: SITE.url,
+    logo: { '@type': 'ImageObject', url: SITE.url + '/icon-512.png', width: 512, height: 512 },
+    description: 'منصة محتوى عربية متخصصة في العبارات والبوستات والتهاني.',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'الفيل — موقع عبارات',
+    url: SITE.url,
+    inLanguage: 'ar',
+  },
+];
+
+const dateFmt = new Intl.DateTimeFormat('ar', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+<Base
+  title="الفيل — موقع عبارات وبوستات وتَهاني جاهزة للنشر"
+  description="موقع عبارات الفيل: بوستات وعبارات ونكت ودلع أسماء وتهاني مناسبات، مكتوبة وجاهزة للنسخ والنشر على فيسبوك وواتساب."
+  canonical={abs('/')}
+  schema={schema}
+>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">منصة محتوى عربية</span>
+      <h1>الفيل — موقع عبارات</h1>
+      <p class="lede">
+        عبارات وبوستات وتهاني ونكت ودلع أسماء، مكتوبة بعناية وجاهزة للنسخ مباشرة.
+        كل صفحة هنا مبنية حول سؤال واحد: ماذا أقول في هذه المناسبة؟
+      </p>
+      <div class="hero-actions">
+        <a class="btn" href="/posts.html">ابدأ بالبوستات</a>
+        <a class="btn ghost" href="/names.html">دلع الأسماء</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="wrap">
+      <div class="block-head">
+        <h2 style="margin:0">الأقسام</h2>
+        <span class="visually-hidden">{activeSections.length} أقسام منشورة</span>
+      </div>
+      <div class="grid">
+        {activeSections.map((s) => (
+          <a class="card" href={`/${s.slug}.html`} style="display:block">
+            <h3>{s.name}</h3>
+            <p>{s.blurb}</p>
+            <span class="count">{counts.get(s.slug)} صفحة</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="wrap">
+      <div class="block-head">
+        <h2 style="margin:0">أحدث الصفحات</h2>
+        <a href="/posts.html">كل البوستات ←</a>
+      </div>
+      <div class="grid">
+        {latest.map((p) => {
+          const sec = sectionBySlug(p.data.section);
+          return (
+            <a class="card post-card" href={postHref(p)} style="display:block">
+              <h3>{p.data.title}</h3>
+              <p>{p.data.description}</p>
+              <div class="meta">{sec?.name} · {dateFmt.format(p.data.updated)}</div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-block">
+    <div class="wrap">
+      <div class="note">
+        المحتوى مكتوب ومراجَع تحريريًا بواسطة <a href="/author/sara-amara.html"><strong>سارة عمارة</strong></a>.
+        نصحّح أي خطأ نكتشفه ونحدّث تاريخ الصفحة، ونشرح منهجنا في <a href="/editorial-policy.html">سياسة التحرير</a>.
+      </div>
+    </div>
+  </section>
+</Base>

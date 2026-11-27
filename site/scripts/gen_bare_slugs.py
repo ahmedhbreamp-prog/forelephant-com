@@ -1,0 +1,61 @@
+# -*- coding: utf-8 -*-
+"""Shared helper: bare Blogger permalink (/{slug} and /{slug}/) → the article page.
+
+Why this exists
+---------------
+Blogger served some posts at /{slug}/ (no year/month). Google indexed those
+URLs and they carried real clicks. After the migration they returned 404.
+
+Cloudflare Pages does NOT match a `_redirects` source that ends with a slash,
+so the slashed variant can only be handled in functions/_middleware.js, which
+runs before _redirects and sees the raw pathname. This module keeps the map in
+sync for BOTH generators (build_redirects.py and build_redirects_final.py) and
+is idempotent: the JS constant is rewritten in place every run.
+"""
+import glob, os, re
+
+BARE_LINE = re.compile(r'^const BARE = \{.*\};$', re.M)
+MARK = '// <<BARE-MAP>>'
+
+
+def bare_pairs(dist='dist'):
+    """[(slug, '/YYYY/MM/slug.html')] for every dated article page in dist."""
+    pairs = []
+    for f in glob.glob(f'{dist}/**/*.html', recursive=True):
+        rel = os.path.relpath(f, dist).replace(os.sep, '/')
+        m = re.match(r'^(\d{4})/(\d{2})/(.+)\.html$', rel)
+        if m:
+            pairs.append((m.group(3), '/' + rel))
+    return sorted(pairs, key=lambda x: x[0])
+
+
+def js_const(pairs):
+    body = ', '.join(f'"/{s}": "/{p.lstrip("/")}"' for s, p in pairs)
+    return f'const BARE = {{{body}}}; {MARK}'
+
+
+def upsert_middleware(path='functions/_middleware.js', dist='dist'):
+    src = open(path, encoding='utf-8').read()
+    line = js_const(bare_pairs(dist))
+    if BARE_LINE.search(src):
+        src = BARE_LINE.sub(lambda m: line, src)
+    else:
+        anchor = 'export async function onRequest'
+        i = src.index(anchor)
+        src = src[:i] + line + '\n\n' + src[i:]
+    open(path, 'w', encoding='utf-8', newline='\n').write(src)
+    return len(bare_pairs(dist))
+
+
+def strip_block(text):
+    """Remove a previously generated bare-URL section from _redirects."""
+    out, skip = [], False
+    for ln in text.splitlines():
+        if 'رابط Blogger المجرّد' in ln:
+            skip = True
+            continue
+        if skip and (ln.startswith('#') or not ln.strip()):
+            continue
+        skip = False
+        out.append(ln)
+    return '\n'.join(out)

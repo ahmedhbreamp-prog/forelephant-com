@@ -1,0 +1,118 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { abs, sectionBySlug } from '../../lib/sections';
+import { AUTHOR, authorUrl, personSchema, publisherSchema } from '../../lib/author';
+import { postHref } from '../../lib/urls';
+
+const url = authorUrl;
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.updated.valueOf() - a.data.updated.valueOf());
+
+const bySection = new Map<string, typeof posts>();
+for (const p of posts) {
+  const k = p.data.section;
+  if (!bySection.has(k)) bySection.set(k, []);
+  bySection.get(k)!.push(p);
+}
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    '@id': url,
+    url,
+    name: `${AUTHOR.name} — ${AUTHOR.roleEn}`,
+    inLanguage: 'ar',
+    description: AUTHOR.shortBio,
+    isPartOf: { '@type': 'WebSite', name: 'الفيل', url: abs('/') },
+    mainEntity: personSchema,
+    about: personSchema,
+    publisher: publisherSchema,
+    /** الأعمال المنسوبة للكاتبة — قائمة فعلية من مقالات الموقع */
+    hasPart: posts.map((p) => ({
+      '@type': 'Article',
+      headline: p.data.title,
+      url: abs(postHref(p)),
+      datePublished: p.data.published.toISOString(),
+      dateModified: p.data.updated.toISOString(),
+      author: { '@type': 'Person', name: AUTHOR.name, url },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: abs('/') },
+      { '@type': 'ListItem', position: 2, name: AUTHOR.name, item: url },
+    ],
+  },
+];
+---
+<Base
+  title={`${AUTHOR.name} — ${AUTHOR.bylineRole} في موقع الفيل`}
+  description={AUTHOR.shortBio}
+  canonical={url}
+  schema={schema}
+  ogType="profile"
+>
+  <nav class="wrap crumbs" aria-label="مسار التنقل">
+    <a href="/">الرئيسية</a><span>/</span>
+    {AUTHOR.name}
+  </nav>
+
+  <header class="wrap article-head">
+    <h1>{AUTHOR.name}</h1>
+    <div class="meta-line">
+      <span>{AUTHOR.roleAr}</span>
+      <span>{AUTHOR.country}</span>
+      <span>{posts.length} مقالًا مكتوبًا ومراجَعًا</span>
+    </div>
+  </header>
+
+  <div class="wrap layout-article">
+    <article class="prose">
+      <p>
+        <strong>{AUTHOR.name}</strong> — {AUTHOR.shortBio}
+      </p>
+
+      <h2>ما تتولاه في الموقع</h2>
+      <ul>
+        {AUTHOR.duties.map((d) => <li>{d}</li>)}
+      </ul>
+
+      <h2>الصفة التحريرية</h2>
+      <p>
+        <strong>Editorial role:</strong> {AUTHOR.roleEn}.
+        المحتوى يُنشر على موقع الفيل تحت مسؤولية تحريرية واحدة، والكاتبة هي من يكتب الصفحات
+        ويراجعها يدويًا قبل النشر، وفق [سياسة التحرير](/editorial-policy.html).
+      </p>
+
+      <h2>ما لا ندّعيه</h2>
+      <ul>
+        {AUTHOR.notClaimed.map((d) => <li>{d}</li>)}
+      </ul>
+
+      <h2>صفحات كتبتها وراجعتها</h2>
+      <p>كل الصفحات التالية مرّت بمراجعة الكاتبة اليدوية قبل النشر:</p>
+      {[...bySection.entries()].map(([slug, list]) => (
+        <div style="margin-bottom:22px">
+          <h3 style="margin:0 0 8px">
+            <a href={sectionBySlug(slug)?.hidden ? '/' : `/${slug}.html`}>{sectionBySlug(slug)?.name}</a>
+            <span style="font-weight:400;font-size:.85rem;color:var(--muted)"> — {list.length} صفحة</span>
+          </h3>
+          <ul>
+            {list.map((p) => (
+              <li><a href={postHref(p)}>{p.data.title}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+
+      <p class="note" style="margin-top:28px">
+        لأي ملاحظة أو تصحيح على صفحة: <a href="/contact.html">تواصل معنا</a> —
+        ونصحّح في الصفحة نفسها ونحدّث تاريخ التعديل.
+      </p>
+    </article>
+  </div>
+</Base>

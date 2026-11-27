@@ -1,0 +1,60 @@
+# الفيل — ForElephant · robots.txt
+# ملف توجيه محركات البحث: ما يُسمح بزحفه وما يُمنع، لكل نوع صفحة.
+# آخر تحديث: 19 نوفمبر 2026
+
+# --- محركات البحث العامة: كل المحتوى مسموح، والمنع على مسارات وظيفية فقط ---
+User-agent: *
+Allow: /
+Allow: /posts.html
+Allow: /quotes.html
+Allow: /jokes.html
+Allow: /names.html
+Allow: /occasions.html
+Allow: /images/
+Allow: /fonts/
+Allow: /about.html
+Allow: /editorial-policy.html
+Allow: /contact.html
+Allow: /privacy.html
+Allow: /terms.html
+
+# مسارات لا قيمة بحثية لها، أو تولّد صفحات لا نهائية مكررة
+Disallow: /search
+Disallow: /search-index.json
+Disallow: /offline.html
+Disallow: /404.html
+Disallow: /cdn-cgi/
+
+# معاملات Blogger القديمة: كل واحد منها نسخة مكررة من صفحة موجودة
+Disallow: /*?m=1$
+Disallow: /*?replytocom=
+Disallow: /*?showComment=
+Disallow: /*?updated-max=
+Disallow: /*?max-results=
+
+# --- محركات الذكاء الاصطناعي: مسموحة، لأن الاقتباس يعيد الزيارة ---
+User-agent: GPTBot
+Allow: /
+Disallow: /search
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /search
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /search
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /search
+
+User-agent: Google-Extended
+Allow: /
+
+# --- الأرشفة ---
+User-agent: ia_archiver
+Allow: /
+
+# النطاق الرسمي الوحيد — كل الروابط تُوحَّد على www
+Sitemap: https://www.forelephant.com/sitemap-index.xml

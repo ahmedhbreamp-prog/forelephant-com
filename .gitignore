@@ -1,0 +1,39 @@
+# Deps & build output — regenerated from source, never committed
+node_modules/
+dist/
+dist-preview/
+dist-csp-test/
+.astro/
+.wrangler/
+.vite/
+_work-src-backup-*/
+
+# 402 MB WordPress export of a DIFFERENT site (article.alshammil.com).
+# Read-only reference; it holds none of the Arabic paths this repo restores.
+WordPress.2026-11-17.xml
+
+# Backups — this repo IS the version history now
+_backup-*/
+_backup-*.txt
+_backup-*.js
+_backup-*.toml
+_backup-*.tar.gz
+*.tar.gz
+
+# Working scratch
+_work/
+
+# Secrets — a wrangler auth token was previously committed here as a backup
+wrangler.toml
+.dev.vars
+*.pem
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.log
