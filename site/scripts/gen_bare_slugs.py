@@ -12,21 +12,37 @@ runs before _redirects and sees the raw pathname. This module keeps the map in
 sync for BOTH generators (build_redirects.py and build_redirects_final.py) and
 is idempotent: the JS constant is rewritten in place every run.
 """
-import glob, os, re
+import glob, json, os, re
 
-BARE_LINE = re.compile(r'^const BARE = \{.*\};\s*(?:' + re.escape('// <<BARE-MAP>>') + r')?\s*$', re.M)
+BARE_LINE = re.compile(r'^const BARE = \{.*\};.*$', re.M)
 MARK = '// <<BARE-MAP>>'
+# Slugs that Google reports as 404 but that map to a page we already ship
+# (measured from the GSC 404 drilldown export). Stored outside dist/ so the
+# fix survives a rebuild; missing file is fine.
+EXTRA = 'scripts/bare-extra.json'
 
 
 def bare_pairs(dist='dist'):
-    """[(slug, '/YYYY/MM/slug.html')] for every dated article page in dist."""
+    """[(slug, '/YYYY/MM/slug.html')] for every dated article page in dist,
+    plus the measured 404 slugs from EXTRA that resolve to a real page."""
     pairs = []
     for f in glob.glob(f'{dist}/**/*.html', recursive=True):
         rel = os.path.relpath(f, dist).replace(os.sep, '/')
         m = re.match(r'^(\d{4})/(\d{2})/(.+)\.html$', rel)
         if m:
             pairs.append((m.group(3), '/' + rel))
-    return sorted(pairs, key=lambda x: x[0])
+    extra = {}
+    if os.path.exists(EXTRA):
+        try:
+            extra = json.load(open(EXTRA, encoding='utf-8'))
+        except Exception:
+            extra = {}
+    for k, v in extra.items():
+        slug = k.lstrip('/')
+        if slug and v:
+            pairs.append((slug, v))
+    return sorted(set(pairs), key=lambda x: x[0])
+
 
 
 def js_const(pairs):

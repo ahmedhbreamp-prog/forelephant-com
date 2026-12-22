@@ -36,8 +36,10 @@ export default defineConfig({
       serialize: (item) => {
         const u = item.url;
         if (u.endsWith('/') || u.endsWith('.html') || u.endsWith('.xml')) return item;
-        const last = u.split('/').pop() || '';
-        if (u.includes('%') || !/^[ -~]*$/.test(last)) return item;
+        // Arabic (percent-encoded) pages ship as "<slug>.html" — the bare path
+        // 301s to it, so the sitemap must list the .html URL too. The old
+        // "skip anything with %" rule is what left 33 Arabic URLs listed as
+        // redirecting paths.
         return { ...item, url: u + '.html' };
       },
     }),

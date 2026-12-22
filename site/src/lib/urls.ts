@@ -15,7 +15,13 @@ export function postPath(post: CollectionEntry<'posts'>): string {
   if (legacy) {
     try {
       const u = new URL(legacy);
-      return u.pathname.replace(/^\//, '');
+      let p = u.pathname.replace(/^\//, '');
+      // The file on disk always carries .html (build.format: 'file'), and the
+      // bare path 301s to it. Canonical MUST be the URL that answers 200 —
+      // pointing at the bare path made every Arabic page declare a redirect
+      // as its canonical (33 pages, GSC showed them as redirect/duplicate).
+      if (!p.endsWith('.html')) p += '.html';
+      return p;
     } catch {
       /* fall through */
     }
