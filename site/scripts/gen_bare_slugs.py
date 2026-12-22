@@ -39,8 +39,18 @@ def bare_pairs(dist='dist'):
             extra = {}
     for k, v in extra.items():
         slug = k.lstrip('/')
-        if slug and v:
-            pairs.append((slug, v))
+        # A key that is already a full path (contains a slash or ends .html) is
+        # NOT a bare slug: emitting it made the middleware 301 a page to itself
+        # (50-hop loop, 8 pages unreachable on 2026-12-22). A self-redirect is
+        # never a valid rule.
+        if not slug or not v:
+            continue
+        if '/' in slug or slug.endswith('.html'):
+            continue
+        # only a genuine self-redirect is invalid: same path, not a .html twin
+        if ('/' + slug) == v:
+            continue
+        pairs.append((slug, v))
     return sorted(set(pairs), key=lambda x: x[0])
 
 
