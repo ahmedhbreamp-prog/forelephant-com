@@ -14,7 +14,7 @@ is idempotent: the JS constant is rewritten in place every run.
 """
 import glob, os, re
 
-BARE_LINE = re.compile(r'^const BARE = \{.*\};$', re.M)
+BARE_LINE = re.compile(r'^const BARE = \{.*\};\s*(?:' + re.escape('// <<BARE-MAP>>') + r')?\s*$', re.M)
 MARK = '// <<BARE-MAP>>'
 
 
