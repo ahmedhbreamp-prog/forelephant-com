@@ -50,7 +50,7 @@ const year = new Date().getFullYear();
   <meta property="og:image" content={ogImage ?? 'https://www.forelephant.com/og-default.jpg'} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content={ogImageAlt ?? 'الفيل — ForElephant'} />
+  <meta property="og:image:alt" content={ogImageAlt ?? 'الفيل'} />
   <meta name="twitter:image" content={ogImage ?? 'https://www.forelephant.com/og-default.jpg'} />
   {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
   <style is:global>
@@ -373,9 +373,9 @@ const year = new Date().getFullYear();
   <a class="skip" href="#main">تجاوز إلى المحتوى</a>
   <header class="site-head">
     <div class="wrap head-inner">
-      <a class="brand" href="/" aria-label="الفيل ForElephant · موقع عبارات — الصفحة الرئيسية">
+      <a class="brand" href="/" aria-label="الفيل · موقع عبارات — الصفحة الرئيسية">
         <img class="brand-mark" src="/brand/chip-80.webp" srcset="/brand/chip-80.webp 1x, /brand/chip-160.webp 2x" alt="" width="40" height="40" decoding="async" />
-        <span class="brand-text"><b>الفيل</b><span>ForElephant · موقع عبارات</span></span>
+        <span class="brand-text"><b>الفيل</b><span>موقع عبارات</span></span>
       </a>
       <nav class="nav" aria-label="أقسام الموقع">
         {navSections.map((x) => (
@@ -403,7 +403,7 @@ const year = new Date().getFullYear();
     <div class="wrap foot-grid">
       <div>
         <a class="brand" href="/"><img class="brand-mark" src="/brand/chip-80.webp" srcset="/brand/chip-80.webp 1x, /brand/chip-160.webp 2x" alt="" width="40" height="40" decoding="async" />
-          <span class="brand-text"><b>الفيل</b><span>ForElephant</span></span></a>
+          <span class="brand-text"><b>الفيل</b></span></a>
         <p style="font-size:.88rem;color:var(--muted);margin-top:12px;max-width:34ch">
           منصة محتوى عربية متخصصة في العبارات والبوستات والتهاني، مكتوبة لتُنسخ وتُستخدم مباشرة.
         </p>
@@ -435,7 +435,7 @@ const year = new Date().getFullYear();
       </div>
     </div>
     <div class="wrap foot-bottom">
-      <span>© {year} الفيل — ForElephant · forelephant.com</span>
+      <span>© {year} الفيل · forelephant.com</span>
       <span>تحرير ومراجعة: <a href="/author/sara-amara.html">{AUTHOR.name}</a></span>
     </div>
   </footer>
