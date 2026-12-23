@@ -531,7 +531,10 @@ const year = new Date().getFullYear();
 
   // ---- نسخ العبارة من بطاقتها ----
   const QUOTE_SECTIONS = ['/posts.html', '/quotes.html', '/jokes.html', '/messages.html', '/poetry.html', '/duas.html', '/replies.html'];
-  const isQuotePage = QUOTE_SECTIONS.some((p) => location.pathname.startsWith(p));
+  // صفحات المقالات التي قوامها قوائم عبارات منسوخة (نفس سلوك صفحات الأقسام)
+  const QUOTE_ARTICLES = ['/2025/08/sarsageya-posts-2024.html'];
+  const isQuotePage = QUOTE_SECTIONS.some((p) => location.pathname.startsWith(p))
+    || QUOTE_ARTICLES.includes(location.pathname);
   if (isQuotePage) {
     const onReady = (fn) => document.readyState === 'loading'
       ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn();
@@ -567,6 +570,9 @@ const year = new Date().getFullYear();
         if (!li) return;
         const clone = li.cloneNode(true);
         clone.querySelectorAll('button').forEach((x) => x.remove());
+        // اقتباس الرقم الترتيبي من البداية حتى لا يُنسخ مع العبارة (نص العبارة فقط)
+        const num = clone.querySelector('strong');
+        if (num && /^\s*\d+\s*[.\-)]\s*$/.test(num.textContent)) num.remove();
         const text = clone.innerText.trim();
         try {
           await navigator.clipboard.writeText(text);

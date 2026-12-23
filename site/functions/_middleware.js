@@ -32,7 +32,18 @@ export async function onRequest(context) {
 
   // 0) أي نطاق *.pages.dev (الإنتاج والمعاينات) → النطاق المعتمد www.
   // الغرض: منع وجود نسخة ثانية من المحتوى قابلة للفهرسة (duplicate content).
+  // استثناء: معاينات المعاينة (branch=preview) يجب أن تُخدم من نفسها مع noindex،
+  // لأن تحويلها إلى www يمنع مراجعتها ويُظهر نسخة الإنتاج بدلًا منها.
   if (url.hostname === 'pages.dev' || url.hostname.endsWith('.pages.dev')) {
+    const isPreview = url.hostname.startsWith('preview.')
+      || (url.hostname.endsWith('.forelephant-com.pages.dev')
+          && url.hostname !== 'forelephant-com.pages.dev');
+    if (isPreview) {
+      const res = await next();
+      const h = new Headers(res.headers);
+      h.set('x-robots-tag', 'noindex, nofollow');
+      return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+    }
     return Response.redirect('https://www.forelephant.com' + url.pathname + url.search, 301);
   }
 
