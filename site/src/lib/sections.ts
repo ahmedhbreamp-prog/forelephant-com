@@ -31,7 +31,6 @@ export const sectionBySlug = (slug: string) => SECTIONS.find((s) => s.slug === s
 
 export const SITE = {
   name: 'الفيل',
-  nameEn: 'الفيل',
   descriptor: 'موقع عبارات',
   url: 'https://www.forelephant.com',
   publisher: 'فريق تحرير الفيل',
