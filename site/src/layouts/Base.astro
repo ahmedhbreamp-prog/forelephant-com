@@ -533,13 +533,28 @@ const year = new Date().getFullYear();
   const QUOTE_SECTIONS = ['/posts.html', '/quotes.html', '/jokes.html', '/messages.html', '/poetry.html', '/duas.html', '/replies.html'];
   // صفحات المقالات التي قوامها قوائم عبارات منسوخة (نفس سلوك صفحات الأقسام)
   const QUOTE_ARTICLES = ['/2025/08/sarsageya-posts-2024.html'];
+  // أقسام العبارات فقط في هذه الصفحة (sec-1..sec-11) — تُستثنى المعاني والنصائح والأسئلة
+  const QUOTE_ONLY_SECTIONS = ['/2025/08/sarsageya-posts-2024.html'];
   const isQuotePage = QUOTE_SECTIONS.some((p) => location.pathname.startsWith(p))
     || QUOTE_ARTICLES.includes(location.pathname);
   if (isQuotePage) {
     const onReady = (fn) => document.readyState === 'loading'
       ? document.addEventListener('DOMContentLoaded', fn, { once: true }) : fn();
     onReady(() => {
-      const items = [...document.querySelectorAll('.prose ul > li')].filter((li) => li.innerText.trim().length > 12);
+      // على صفحة السرسجية: الأزرار في أقسام العبارات sec-1..sec-11 فقط
+      const inQuoteSection = (li) => {
+        if (!QUOTE_ONLY_SECTIONS.includes(location.pathname)) return true;
+        let el = li.closest('ul, ol');
+        let h2 = el && el.previousElementSibling;
+        while (h2 && h2.tagName !== 'H2') h2 = h2.previousElementSibling;
+        if (!h2) return false;
+        const id = h2.id || '';
+        const m = /^sec-(\d+)$/.exec(id);
+        return !!m && Number(m[1]) <= 11;
+      };
+      const items = [...document.querySelectorAll('.prose ul > li')]
+        .filter((li) => li.innerText.trim().length > 12)
+        .filter(inQuoteSection);
       items.forEach((li) => {
         if (li.querySelector('.qcopy')) return;
         const b = document.createElement('button');

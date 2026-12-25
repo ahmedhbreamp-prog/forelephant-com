@@ -1,11 +1,17 @@
 ---
 title: "بوستات سرسجيه مكتوبة للنسخ 2026 — كلام سرسجي جامد"
+seoTitle: "بوستات سرسجيه مكتوبة للنسخ: كلام جامد وتلقيح | الفيل"
+h1: "بوستات سرسجيه مكتوبة للنسخ"
 description: "بوستات سرسجيه للنسخ عن الصحاب والأصول والتلقيح والحب والهزار، وكابشنات قصيرة للصور وحالات واتساب."
 section: posts
 keywords: ["بوستات", "بوستات سرسجيه جامده 2026 منوعة وقوية جامد جديدة ومميزة"]
 intent: lists
 published: 2025-08-24
-updated: 2026-12-25
+updated: 2026-12-22
+dateModified: 2026-12-25
+lastReviewed: 2026-12-22
+utcDates: true
+dropSchemaKeywords: true
 reviewedBy: "سارة عمارة"
 sources: []
 toc:
@@ -39,7 +45,7 @@ toc:
     text: "أسئلة شائعة عن البوستات السرسجية"
 legacyUrl: "https://www.forelephant.com/2025/08/sarsageya-posts-2024.html"
 cover: "/images/covers/sarsageya-posts-2024.webp"
-coverAlt: "بوستات سرسجيه مكتوبة للنسخ 2026"
+coverAlt: "بوستات سرسجيه مكتوبة للنسخ"
 ---
 <article>
 

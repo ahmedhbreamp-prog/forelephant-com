@@ -21,6 +21,11 @@ const { Content } = await render(post);
 const section = sectionBySlug(post.data.section)!;
 const slug = post.id.split('/').pop();
 const url = absolute(postHref(post));
+// عنوان SEO قد يختلف عن H1 (صفحة السرسجية) — بدون لاحقة «— الفيل» حين يُحدَّد seoTitle
+const seoTitle = post.data.seoTitle;
+const pageTitle = seoTitle ?? `${post.data.title} — الفيل`;
+const h1Text = post.data.h1 ?? post.data.title;
+const headline = seoTitle ?? post.data.title;
 
 const all = await getCollection('posts', ({ data }) => !data.draft);
 const links = scoreRelated(post, all, 4);
@@ -31,6 +36,10 @@ const words = plain.split(/\s+/).filter(Boolean).length;
 const minutes = Math.max(1, Math.round(words / 180));
 
 const dateFmt = new Intl.DateTimeFormat('ar', { year: 'numeric', month: 'long', day: 'numeric' });
+// تاريخ UTC للصفحات التي تُطلب مطابقة dateModified بالضبط (السرسجية)
+const dateFmtUtc = new Intl.DateTimeFormat('ar', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const modDate = post.data.dateModified ?? post.data.updated;
+const showDate = post.data.utcDates ? dateFmtUtc.format(modDate) : dateFmt.format(modDate);
 
 
 // FAQPage: built from the article's own question headings, so the markup can never
@@ -46,23 +55,25 @@ const schema = [
   {
     '@context': 'https://schema.org',
     '@type': 'Article',
-    headline: post.data.title,
+    headline: headline,
     description: post.data.description,
     inLanguage: 'ar',
     datePublished: post.data.published.toISOString(),
-    dateModified: post.data.updated.toISOString(),
+    // dateModified: صريح إن وُجد، وإلا updated (يحافظ على ترتيب القوائم دون تحريك)
+    dateModified: (post.data.dateModified ?? post.data.updated).toISOString(),
     mainEntityOfPage: {
       '@type': 'WebPage',
       '@id': url,
       // reviewedBy معرّف في Schema.org على WebPage: مَن راجع المحتوى لدقّته وسلامته
       reviewedBy: { '@type': 'Person', name: AUTHOR.name, url: authorUrl },
-      lastReviewed: post.data.updated.toISOString().slice(0, 10),
+      lastReviewed: (post.data.lastReviewed ?? post.data.updated).toISOString().slice(0, 10),
     },
     ...(post.data.cover ? { image: [abs(post.data.cover)], thumbnailUrl: abs(post.data.cover) } : {}),
     author: personSchema,
     publisher: publisherSchema,
     articleSection: section.name,
-    keywords: post.data.keywords.join('، '),
+    // كلمات JSON-LD لم تُخرج لهذه الصفحة (تُبقى في البيانات لترتيب الروابط ذات الصلة)
+    ...(post.data.dropSchemaKeywords ? {} : { keywords: post.data.keywords.join('، ') }),
   },
   {
     '@context': 'https://schema.org',
@@ -70,7 +81,7 @@ const schema = [
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: abs('/') },
       { '@type': 'ListItem', position: 2, name: section.name, item: abs(`${section.slug}.html`) },
-      { '@type': 'ListItem', position: 3, name: post.data.title, item: url },
+      { '@type': 'ListItem', position: 3, name: headline, item: url },
     ],
   },
   ...(faqBlocks.length >= 3
@@ -87,7 +98,7 @@ const schema = [
 ];
 ---
 <Base
-  title={`${post.data.title} — الفيل`}
+  title={pageTitle}
   description={post.data.description}
   canonical={url}
   schema={schema}
@@ -98,14 +109,14 @@ const schema = [
   <nav class="wrap crumbs" aria-label="مسار التنقل">
     <a href="/">الرئيسية</a><span>/</span>
     <a href={section.hidden ? '/' : `/${section.slug}.html`}>{section.name}</a><span>/</span>
-    {post.data.title}
+    {headline}
   </nav>
 
   <header class="wrap article-head">
-    <h1>{post.data.title}</h1>
+    <h1>{h1Text}</h1>
     <div class="meta-line">
       <span>القسم: <a href={section.hidden ? '/' : `/${section.slug}.html`}>{section.name}</a></span>
-      <span>آخر تحديث: {dateFmt.format(post.data.updated)}</span>
+      <span>آخر تحديث: {showDate}</span>
       <span>{minutes} دقيقة قراءة</span>
       <span>الكاتبة: <a href={authorUrl}>{AUTHOR.name}</a></span>
       <span>المراجعة والتدقيق التحريري: <a href={authorUrl}>{AUTHOR.name}</a></span>
